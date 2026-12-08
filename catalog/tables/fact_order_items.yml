@@ -1,0 +1,42 @@
+name: fact_order_items
+kind: table
+description: One row per product line in an order.
+grain: [order_id, line_number]
+owner: sales-data
+domain: sales
+tags: [core, fact]
+synonyms: [order items, basket]
+columns:
+  - name: order_id
+    type: BIGINT
+    description: Order the line belongs to.
+    tests: [not_null]
+    references: fact_orders.order_id
+
+  - name: line_number
+    type: INTEGER
+    description: Position of the line in the order, starting at 1.
+    tests: [not_null]
+
+  - name: product_id
+    type: INTEGER
+    description: Product bought on this line.
+    tests: [not_null]
+    references: dim_products.product_id
+
+  - name: quantity
+    type: INTEGER
+    description: Number of units bought.
+    tests: [not_null]
+
+  - name: unit_price
+    type: DECIMAL(10,2)
+    description: >-
+      Price paid per unit in RON, after any campaign price cut (for example on Black Friday)
+      but before vouchers.
+    tests: [not_null]
+
+  - name: discount_amount
+    type: DECIMAL(10,2)
+    description: Voucher discount applied to the whole line, in RON. Zero when no voucher was used.
+    tests: [not_null]

@@ -1,0 +1,103 @@
+name: order_lines
+kind: view
+description: >-
+  Order lines joined with their order, product and customer attributes. Every metric is
+  computed on this model, so business questions should start here.
+grain: [order_id, line_number]
+owner: bi-modelling
+domain: sales
+tags: [mart, metrics-model]
+synonyms: [order items, line items]
+time_dimension: order_date
+dimensions: [channel, payment_method, category, brand, city, customer_segment]
+sql: |
+  SELECT
+      i.order_id,
+      i.line_number,
+      o.order_date,
+      o.customer_id,
+      o.channel,
+      o.payment_method,
+      o.status,
+      i.product_id,
+      p.category,
+      p.brand,
+      c.city,
+      c.segment AS customer_segment,
+      i.quantity,
+      i.unit_price,
+      i.discount_amount,
+      CAST(i.quantity * i.unit_price AS DECIMAL(12,2)) AS gross_amount,
+      CAST(i.quantity * i.unit_price - i.discount_amount AS DECIMAL(12,2)) AS net_amount
+  FROM fact_order_items AS i
+  JOIN fact_orders AS o ON o.order_id = i.order_id
+  JOIN dim_products AS p ON p.product_id = i.product_id
+  JOIN dim_customers AS c ON c.customer_id = o.customer_id
+columns:
+  - name: order_id
+    type: BIGINT
+    description: Order the line belongs to.
+
+  - name: line_number
+    type: INTEGER
+    description: Position of the line in the order, starting at 1.
+
+  - name: order_date
+    type: DATE
+    description: Date the order was placed. This is the time dimension of every metric.
+
+  - name: customer_id
+    type: INTEGER
+    description: Customer who placed the order.
+
+  - name: channel
+    type: VARCHAR
+    description: Where the order was placed (web or app).
+
+  - name: payment_method
+    type: VARCHAR
+    description: How the customer chose to pay (card, cash_on_delivery or bank_transfer).
+
+  - name: status
+    type: VARCHAR
+    description: Final status of the whole order (delivered, cancelled or returned).
+
+  - name: product_id
+    type: INTEGER
+    description: Product bought on this line.
+
+  - name: category
+    type: VARCHAR
+    description: Top-level category of the product.
+
+  - name: brand
+    type: VARCHAR
+    description: Brand or publisher of the product.
+
+  - name: city
+    type: VARCHAR
+    description: City of the customer's default delivery address.
+
+  - name: customer_segment
+    type: VARCHAR
+    description: Loyalty segment of the customer (standard or premium).
+
+  - name: quantity
+    type: INTEGER
+    description: Number of units bought.
+
+  - name: unit_price
+    type: DECIMAL(10,2)
+    description: Price paid per unit in RON, after campaign price cuts and before vouchers.
+
+  - name: discount_amount
+    type: DECIMAL(10,2)
+    description: Voucher discount on the line, in RON.
+
+  - name: gross_amount
+    type: DECIMAL(12,2)
+    description: quantity * unit_price, in RON.
+
+  - name: net_amount
+    type: DECIMAL(12,2)
+    description: gross_amount minus the voucher discount, in RON.

@@ -1,0 +1,88 @@
+# Metric definitions owned by the data team. An assistant can pick a metric, dimensions and
+# filter values, but it never writes these expressions itself, so its numbers match the
+# official reports. Every expression is checked against the warehouse in CI.
+metrics:
+  - name: gmv
+    label: GMV
+    description: >-
+      Gross merchandise value: value of all items in orders that were not cancelled, before
+      vouchers. Includes orders that were later returned.
+    model: order_lines
+    expression: SUM(gross_amount)
+    filter: status <> 'cancelled'
+    unit: RON
+    owner: bi-commercial
+    synonyms: [gross sales, merchandise value, vânzări brute]
+
+  - name: net_revenue
+    label: Net revenue
+    description: >-
+      Value of items in delivered orders after vouchers. Excludes shipping fees, cancelled
+      orders and returned orders.
+    model: order_lines
+    expression: SUM(net_amount)
+    filter: status = 'delivered'
+    unit: RON
+    owner: bi-commercial
+    synonyms: [revenue, sales, turnover, income, venituri, încasări]
+
+  - name: orders
+    label: Orders
+    description: Number of orders that were not cancelled.
+    model: order_lines
+    expression: COUNT(DISTINCT order_id)
+    filter: status <> 'cancelled'
+    unit: count
+    owner: bi-commercial
+    synonyms: [order count, number of orders, comenzi]
+
+  - name: average_order_value
+    label: Average order value
+    description: Net revenue per delivered order, in RON.
+    model: order_lines
+    expression: SUM(net_amount) / COUNT(DISTINCT order_id)
+    filter: status = 'delivered'
+    unit: RON
+    owner: bi-commercial
+    synonyms: [aov, basket value, basket size, coș mediu]
+
+  - name: units_sold
+    label: Units sold
+    description: Number of units in delivered orders.
+    model: order_lines
+    expression: SUM(quantity)
+    filter: status = 'delivered'
+    unit: count
+    owner: bi-commercial
+    synonyms: [units, items sold, volume, bucăți]
+
+  - name: return_rate
+    label: Return rate
+    description: >-
+      Share of shipped orders that came back: returned / (delivered + returned). When grouped
+      by category, an order counts in every category it contains.
+    model: order_lines
+    expression: COUNT(DISTINCT order_id) FILTER (WHERE status = 'returned') / COUNT(DISTINCT order_id)
+    filter: status IN ('delivered', 'returned')
+    unit: ratio
+    owner: bi-operations
+    synonyms: [returns, returned orders, retururi]
+
+  - name: cancellation_rate
+    label: Cancellation rate
+    description: Share of placed orders that were cancelled before shipping.
+    model: order_lines
+    expression: COUNT(DISTINCT order_id) FILTER (WHERE status = 'cancelled') / COUNT(DISTINCT order_id)
+    unit: ratio
+    owner: bi-operations
+    synonyms: [cancellations, cancelled orders, anulări]
+
+  - name: active_customers
+    label: Active customers
+    description: Distinct customers with at least one order that was not cancelled.
+    model: order_lines
+    expression: COUNT(DISTINCT customer_id)
+    filter: status <> 'cancelled'
+    unit: count
+    owner: bi-crm
+    synonyms: [buyers, unique customers, clienți activi]

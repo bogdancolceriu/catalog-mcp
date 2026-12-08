@@ -1,0 +1,51 @@
+name: dim_products
+kind: table
+description: >-
+  One row per product sold by the shop, with its category, brand and current list price.
+  Brands are fictional.
+grain: product_id
+owner: catalog-data
+domain: products
+tags: [core, dimension]
+synonyms: [catalogue, items, sku, produse]
+columns:
+  - name: product_id
+    type: INTEGER
+    description: Surrogate key of the product.
+    tests: [unique, not_null]
+
+  - name: product_name
+    type: VARCHAR
+    description: Name shown on the product page.
+    tests: [not_null]
+
+  - name: category
+    type: VARCHAR
+    description: Top-level category used in the shop's navigation menu.
+    tests: [not_null]
+    accepted_values:
+      - Laptops
+      - Phones
+      - TV & Audio
+      - Home Appliances
+      - Gaming
+      - Books
+      - Fashion
+      - Sports & Outdoors
+      - Toys
+      - Beauty
+
+  - name: brand
+    type: VARCHAR
+    description: Brand or publisher of the product.
+    tests: [not_null]
+
+  - name: list_price
+    type: DECIMAL(10,2)
+    description: Current list price in RON, VAT included, before any campaign price cut.
+    tests: [not_null]
+
+  - name: launched_on
+    type: DATE
+    description: Date the product was first listed in the shop. It cannot be ordered before this date.
+    tests: [not_null]

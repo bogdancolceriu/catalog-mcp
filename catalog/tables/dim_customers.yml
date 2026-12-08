@@ -1,0 +1,64 @@
+name: dim_customers
+kind: table
+description: >-
+  One row per registered customer. Personal data (name, email, phone) exists in the source
+  system but is withheld from this serving layer, so it cannot reach an AI assistant.
+grain: customer_id
+owner: crm-data
+domain: customers
+tags: [core, dimension]
+synonyms: [clients, buyers, clienți]
+columns:
+  - name: customer_id
+    type: INTEGER
+    description: Surrogate key of the customer.
+    tests: [unique, not_null]
+
+  - name: full_name
+    type: VARCHAR
+    description: Customer's full name.
+    pii: true
+
+  - name: email
+    type: VARCHAR
+    description: Email address used to log in.
+    pii: true
+
+  - name: phone
+    type: VARCHAR
+    description: Mobile number used for delivery notifications.
+    pii: true
+
+  - name: city
+    type: VARCHAR
+    description: City of the customer's default delivery address.
+    tests: [not_null]
+    accepted_values:
+      - București
+      - Cluj-Napoca
+      - Timișoara
+      - Iași
+      - Constanța
+      - Craiova
+      - Brașov
+      - Galați
+      - Ploiești
+      - Oradea
+      - Sibiu
+      - Arad
+      - Bacău
+      - Pitești
+      - Târgu Mureș
+      - Suceava
+
+  - name: segment
+    type: VARCHAR
+    description: >-
+      Loyalty segment. Premium customers pay a yearly fee for free delivery and order more often.
+    tests: [not_null]
+    accepted_values: [standard, premium]
+
+  - name: signup_date
+    type: DATE
+    description: Date the customer created the account.
+    tests: [not_null]

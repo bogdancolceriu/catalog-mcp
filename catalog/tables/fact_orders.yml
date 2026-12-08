@@ -1,0 +1,58 @@
+name: fact_orders
+kind: table
+description: >-
+  One row per order placed on the website or in the mobile app, from January 2025 to the end of
+  November 2026. Every order has reached its final status.
+grain: order_id
+owner: sales-data
+domain: sales
+tags: [core, fact]
+synonyms: [orders, comenzi]
+columns:
+  - name: order_id
+    type: BIGINT
+    description: Order number shown to the customer.
+    tests: [unique, not_null]
+
+  - name: customer_id
+    type: INTEGER
+    description: Customer who placed the order.
+    tests: [not_null]
+    references: dim_customers.customer_id
+
+  - name: order_ts
+    type: TIMESTAMP
+    description: When the order was placed, in Romanian local time.
+    tests: [not_null]
+
+  - name: order_date
+    type: DATE
+    description: Calendar date of order_ts. Use it for daily, weekly and monthly reporting.
+    tests: [not_null]
+
+  - name: channel
+    type: VARCHAR
+    description: Where the order was placed.
+    tests: [not_null]
+    accepted_values: [web, app]
+
+  - name: payment_method
+    type: VARCHAR
+    description: How the customer chose to pay.
+    tests: [not_null]
+    accepted_values: [card, cash_on_delivery, bank_transfer]
+
+  - name: status
+    type: VARCHAR
+    description: >-
+      Final status. "cancelled" orders were never shipped. "returned" orders were delivered and
+      then sent back in full, so they bring no revenue.
+    tests: [not_null]
+    accepted_values: [delivered, cancelled, returned]
+
+  - name: shipping_fee
+    type: DECIMAL(10,2)
+    description: >-
+      Delivery fee paid by the customer in RON. Free for premium customers and for orders of
+      250 RON or more.
+    tests: [not_null]
