@@ -1,0 +1,42 @@
+[project]
+name = "catalog-mcp"
+version = "0.1.0"
+description = "MCP server that gives AI assistants governed, read-only access to a data warehouse and its metadata-as-code catalog."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Bogdan Colceriu" }]
+keywords = ["mcp", "model-context-protocol", "data-catalog", "metadata-as-code", "duckdb", "llm"]
+dependencies = [
+    "mcp>=2.3,<3",
+    "duckdb>=2.0,<3",
+    # sqlglot changes its AST between major versions, so the guard pins one.
+    "sqlglot>=30,<31",
+    "pyyaml>=6.0",
+    "pydantic>=2.12",
+]
+
+[project.scripts]
+catalog-mcp = "catalog_mcp.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.17"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/catalog_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001"]  # Romanian city names in the data contain characters ruff finds ambiguous
